@@ -8,9 +8,14 @@ import Gallery from '@/models/Gallery';
 export const dynamic = 'force-dynamic';
 
 async function getGallery() {
-  await connectDB();
-  const gallery = await Gallery.find().sort({ featured: -1, date: -1 }).lean();
-  return JSON.parse(JSON.stringify(gallery));
+  try {
+    await connectDB();
+    const gallery = await Gallery.find().sort({ featured: -1, date: -1 }).lean();
+    return gallery ? JSON.parse(JSON.stringify(gallery)) : [];
+  } catch (error) {
+    console.error("DB Error:", error);
+    return [];
+  }
 }
 
 export default async function GalleryPage() {
@@ -39,34 +44,34 @@ export default async function GalleryPage() {
 
       {/* Gallery Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-        {gallery.map((item: any) => (
-          <Card key={item._id} className="overflow-hidden hover:shadow-lg transition-shadow">
+        {(gallery || []).map((item: any) => (
+          <Card key={item?._id?.toString?.() || item._id || Math.random()} className="overflow-hidden hover:shadow-lg transition-shadow">
             <div className="relative aspect-square">
               <img
-                src={item.imageUrl}
-                alt={item.title}
+                src={item?.imageUrl || ""}
+                alt={item?.title || "Gallery Item"}
                 className="w-full h-full object-cover"
               />
-              {item.featured && (
+              {item?.featured && (
                 <div className="absolute top-2 right-2 bg-cyan text-navy px-2 py-1 text-xs rounded-full font-medium">
                   Featured
                 </div>
               )}
             </div>
             <CardContent className="p-4">
-              <h3 className="font-semibold mb-1">{item.title}</h3>
-              {item.event && (
+              <h3 className="font-semibold mb-1">{item?.title || "No Title"}</h3>
+              {item?.event && (
                 <p className="text-sm text-gray-500 dark:text-gray-400">{item.event}</p>
               )}
-              {item.date && (
+              {item?.date && (
                 <p className="text-xs text-gray-400 mt-1">
                   {new Date(item.date).toLocaleDateString()}
                 </p>
               )}
               <div className="flex flex-wrap gap-1 mt-2">
-                {item.tags.slice(0, 2).map((tag: string) => (
+                {(item?.tags || []).slice(0, 2).map((tag: string, i: number) => (
                   <span
-                    key={tag}
+                    key={i}
                     className="px-2 py-0.5 bg-cyan/10 text-cyan text-xs rounded-full"
                   >
                     {tag}
@@ -78,7 +83,7 @@ export default async function GalleryPage() {
         ))}
       </div>
 
-      {gallery.length === 0 && (
+      {!gallery || gallery.length === 0 && (
         <div className="text-center py-12">
           <p className="text-gray-500 dark:text-gray-400">No gallery items found.</p>
         </div>

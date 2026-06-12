@@ -8,9 +8,14 @@ import Blog from '@/models/Blog';
 export const dynamic = 'force-dynamic';
 
 async function getBlogs() {
-  await connectDB();
-  const blogs = await Blog.find({ published: true }).sort({ publishedAt: -1 }).lean();
-  return JSON.parse(JSON.stringify(blogs));
+  try {
+    await connectDB();
+    const blogs = await Blog.find({ published: true }).sort({ publishedAt: -1 }).lean();
+    return blogs ? JSON.parse(JSON.stringify(blogs)) : [];
+  } catch (error) {
+    console.error("DB Error:", error);
+    return [];
+  }
 }
 
 export default async function BlogPage() {
@@ -26,26 +31,26 @@ export default async function BlogPage() {
       </section>
 
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {blogs.map((blog: any) => (
-          <Card key={blog._id} className="hover:shadow-lg transition-shadow flex flex-col">
-            {blog.coverImage && (
+        {(blogs || []).map((blog: any) => (
+          <Card key={blog?._id?.toString?.() || blog._id || Math.random()} className="hover:shadow-lg transition-shadow flex flex-col">
+            {blog?.coverImage && (
               <div className="w-full h-48 bg-gray-200 dark:bg-gray-800 rounded-t-lg overflow-hidden">
                 <img
                   src={blog.coverImage}
-                  alt={blog.title}
+                  alt={blog.title || "Blog Post"}
                   className="w-full h-full object-cover"
                 />
               </div>
             )}
             <CardHeader className="flex-1">
-              <CardTitle className="text-xl mb-2">{blog.title}</CardTitle>
-              <CardDescription>{blog.excerpt}</CardDescription>
+              <CardTitle className="text-xl mb-2">{blog?.title || "No Title"}</CardTitle>
+              <CardDescription>{blog?.excerpt || ""}</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="flex flex-wrap gap-2 mb-4">
-                {blog.tags.map((tag: string) => (
+                {(blog?.tags || []).map((tag: string, i: number) => (
                   <span
-                    key={tag}
+                    key={i}
                     className="px-2 py-1 bg-cyan/10 text-cyan text-xs rounded-full"
                   >
                     {tag}
@@ -55,14 +60,14 @@ export default async function BlogPage() {
               <div className="flex items-center justify-between text-sm text-gray-500 mb-4">
                 <div className="flex items-center gap-2">
                   <Calendar className="h-4 w-4" />
-                  {new Date(blog.publishedAt).toLocaleDateString()}
+                  {blog?.publishedAt ? new Date(blog.publishedAt).toLocaleDateString() : "N/A"}
                 </div>
                 <div className="flex items-center gap-2">
                   <Clock className="h-4 w-4" />
-                  {blog.readTime} min read
+                  {blog?.readTime || 0} min read
                 </div>
               </div>
-              <Link href={`/blog/${blog.slug}`}>
+              <Link href={`/blog/${blog?.slug || "#"}`}>
                 <Button variant="outline" className="w-full">
                   Read More <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
@@ -72,7 +77,7 @@ export default async function BlogPage() {
         ))}
       </div>
 
-      {blogs.length === 0 && (
+      {!blogs || blogs.length === 0 && (
         <div className="text-center py-12">
           <p className="text-gray-500 dark:text-gray-400">No blog posts found.</p>
         </div>

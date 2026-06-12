@@ -11,26 +11,38 @@ import Gallery from '@/models/Gallery';
 export const dynamic = 'force-dynamic';
 
 async function getDashboardStats() {
-  await connectDB();
-  
-  const [projectsCount, certificatesCount, blogsCount, galleryCount] = await Promise.all([
-    Project.countDocuments(),
-    Certificate.countDocuments(),
-    Blog.countDocuments({ published: true }),
-    Gallery.countDocuments(),
-  ]);
+  try {
+    await connectDB();
+    
+    const [projectsCount, certificatesCount, blogsCount, galleryCount] = await Promise.all([
+      Project.countDocuments(),
+      Certificate.countDocuments(),
+      Blog.countDocuments({ published: true }),
+      Gallery.countDocuments(),
+    ]);
 
-  const recentProjects = await Project.find().sort({ createdAt: -1 }).limit(3).lean();
-  const recentBlogs = await Blog.find().sort({ createdAt: -1 }).limit(3).lean();
+    const recentProjects = await Project.find().sort({ createdAt: -1 }).limit(3).lean();
+    const recentBlogs = await Blog.find().sort({ createdAt: -1 }).limit(3).lean();
 
-  return {
-    projectsCount,
-    certificatesCount,
-    blogsCount,
-    galleryCount,
-    recentProjects: JSON.parse(JSON.stringify(recentProjects)),
-    recentBlogs: JSON.parse(JSON.stringify(recentBlogs)),
-  };
+    return {
+      projectsCount,
+      certificatesCount,
+      blogsCount,
+      galleryCount,
+      recentProjects: recentProjects ? JSON.parse(JSON.stringify(recentProjects)) : [],
+      recentBlogs: recentBlogs ? JSON.parse(JSON.stringify(recentBlogs)) : [],
+    };
+  } catch (error) {
+    console.error("DB Error:", error);
+    return {
+      projectsCount: 0,
+      certificatesCount: 0,
+      blogsCount: 0,
+      galleryCount: 0,
+      recentProjects: [],
+      recentBlogs: [],
+    };
+  }
 }
 
 export default async function AdminDashboardPage() {
@@ -121,12 +133,12 @@ export default async function AdminDashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {stats.recentProjects.map((project: any) => (
-                <div key={project._id} className="flex items-center justify-between">
+              {(stats.recentProjects || []).map((project: any) => (
+                <div key={project?._id?.toString?.() || project._id || Math.random()} className="flex items-center justify-between">
                   <div>
-                    <p className="font-medium">{project.title}</p>
+                    <p className="font-medium">{project?.title || "No Title"}</p>
                     <p className="text-sm text-gray-500 dark:text-gray-400">
-                      {new Date(project.createdAt).toLocaleDateString()}
+                      {project?.createdAt ? new Date(project.createdAt).toLocaleDateString() : "N/A"}
                     </p>
                   </div>
                   <Link href={`/admin/projects/${project._id}`}>
@@ -134,7 +146,7 @@ export default async function AdminDashboardPage() {
                   </Link>
                 </div>
               ))}
-              {stats.recentProjects.length === 0 && (
+              {!stats.recentProjects || stats.recentProjects.length === 0 && (
                 <p className="text-sm text-gray-500">No projects yet</p>
               )}
             </div>
@@ -148,12 +160,12 @@ export default async function AdminDashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {stats.recentBlogs.map((blog: any) => (
-                <div key={blog._id} className="flex items-center justify-between">
+              {(stats.recentBlogs || []).map((blog: any) => (
+                <div key={blog?._id?.toString?.() || blog._id || Math.random()} className="flex items-center justify-between">
                   <div>
-                    <p className="font-medium">{blog.title}</p>
+                    <p className="font-medium">{blog?.title || "No Title"}</p>
                     <p className="text-sm text-gray-500 dark:text-gray-400">
-                      {new Date(blog.createdAt).toLocaleDateString()}
+                      {blog?.createdAt ? new Date(blog.createdAt).toLocaleDateString() : "N/A"}
                     </p>
                   </div>
                   <Link href={`/admin/blog/${blog._id}`}>
@@ -161,7 +173,7 @@ export default async function AdminDashboardPage() {
                   </Link>
                 </div>
               ))}
-              {stats.recentBlogs.length === 0 && (
+              {!stats.recentBlogs || stats.recentBlogs.length === 0 && (
                 <p className="text-sm text-gray-500">No blog posts yet</p>
               )}
             </div>

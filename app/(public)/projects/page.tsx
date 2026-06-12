@@ -7,9 +7,14 @@ import Project from '@/models/Project';
 export const dynamic = 'force-dynamic';
 
 async function getProjects() {
-  await connectDB();
-  const projects = await Project.find().sort({ featured: -1, createdAt: -1 }).lean();
-  return JSON.parse(JSON.stringify(projects));
+  try {
+    await connectDB();
+    const projects = await Project.find().sort({ featured: -1, createdAt: -1 }).lean();
+    return projects ? JSON.parse(JSON.stringify(projects)) : [];
+  } catch (error) {
+    console.error("DB Error:", error);
+    return [];
+  }
 }
 
 export default async function ProjectsPage() {
@@ -37,33 +42,33 @@ export default async function ProjectsPage() {
 
       {/* Projects Grid */}
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {projects.map((project: any) => (
-          <Card key={project._id} className="hover:shadow-lg transition-shadow">
-            {project.thumbnail && (
+        {(projects || []).map((project: any) => (
+          <Card key={project?._id?.toString?.() || project._id || Math.random()} className="hover:shadow-lg transition-shadow">
+            {project?.thumbnail && (
               <div className="w-full h-48 bg-gray-200 dark:bg-gray-800 rounded-t-lg overflow-hidden">
                 <img
                   src={project.thumbnail}
-                  alt={project.title}
+                  alt={project.title || "Project"}
                   className="w-full h-full object-cover"
                 />
               </div>
             )}
             <CardHeader>
               <div className="flex items-start justify-between">
-                <CardTitle className="text-lg">{project.title}</CardTitle>
-                {project.ieee && (
+                <CardTitle className="text-lg">{project?.title || "No Title"}</CardTitle>
+                {project?.ieee && (
                   <span className="px-2 py-1 bg-ieee-purple/10 text-ieee-purple text-xs rounded-full">
                     IEEE
                   </span>
                 )}
               </div>
-              <CardDescription>{project.description}</CardDescription>
+              <CardDescription>{project?.description || ""}</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="flex flex-wrap gap-2 mb-4">
-                {project.techStack.map((tech: string) => (
+                {(project?.techStack || []).map((tech: string, i: number) => (
                   <span
-                    key={tech}
+                    key={i}
                     className="px-2 py-1 bg-cyan/10 text-cyan text-xs rounded-full"
                   >
                     {tech}
@@ -71,7 +76,7 @@ export default async function ProjectsPage() {
                 ))}
               </div>
               <div className="flex gap-2">
-                {project.githubUrl && (
+                {project?.githubUrl && (
                   <a
                     href={project.githubUrl}
                     target="_blank"
@@ -83,7 +88,7 @@ export default async function ProjectsPage() {
                     </Button>
                   </a>
                 )}
-                {project.liveUrl && (
+                {project?.liveUrl && (
                   <a
                     href={project.liveUrl}
                     target="_blank"
@@ -97,8 +102,8 @@ export default async function ProjectsPage() {
                 )}
               </div>
               <div className="mt-4 text-sm text-gray-500">
-                <span className="capitalize">{project.status}</span>
-                {project.startDate && (
+                <span className="capitalize">{project?.status || "Unknown"}</span>
+                {project?.startDate && (
                   <span className="ml-2">
                     {new Date(project.startDate).getFullYear()}
                   </span>
@@ -109,7 +114,7 @@ export default async function ProjectsPage() {
         ))}
       </div>
 
-      {projects.length === 0 && (
+      {!projects || projects.length === 0 && (
         <div className="text-center py-12">
           <p className="text-gray-500 dark:text-gray-400">No projects found.</p>
         </div>

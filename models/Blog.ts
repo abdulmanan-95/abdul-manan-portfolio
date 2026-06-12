@@ -61,6 +61,4 @@ const BlogSchema: Schema = new Schema(
   }
 );
 
-BlogSchema.index({ slug: 1 });
-
 export default mongoose.models.Blog || mongoose.model<IBlog>('Blog', BlogSchema);
