@@ -6,6 +6,8 @@ import connectDB from '@/lib/db';
 import Blog from '@/models/Blog';
 import { notFound } from 'next/navigation';
 
+export const dynamic = 'force-dynamic';
+
 async function getBlogBySlug(slug: string) {
   await connectDB();
   const blog = await Blog.findOne({ slug, published: true }).lean();

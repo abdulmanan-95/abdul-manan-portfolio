@@ -3,6 +3,8 @@ import { Award, ExternalLink } from 'lucide-react';
 import connectDB from '@/lib/db';
 import Certificate from '@/models/Certificate';
 
+export const dynamic = 'force-dynamic';
+
 async function getCertificates() {
   await connectDB();
   const certificates = await Certificate.find().sort({ issueDate: -1 }).lean();

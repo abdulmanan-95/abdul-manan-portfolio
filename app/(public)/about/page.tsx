@@ -6,6 +6,8 @@ import Skill from '@/models/Skill';
 import Certificate from '@/models/Certificate';
 import SiteConfig from '@/models/SiteConfig';
 
+export const dynamic = 'force-dynamic';
+
 async function getAboutData() {
   await connectDB();
   

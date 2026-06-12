@@ -5,6 +5,8 @@ import Image from 'next/image';
 import connectDB from '@/lib/db';
 import Gallery from '@/models/Gallery';
 
+export const dynamic = 'force-dynamic';
+
 async function getGallery() {
   await connectDB();
   const gallery = await Gallery.find().sort({ featured: -1, date: -1 }).lean();

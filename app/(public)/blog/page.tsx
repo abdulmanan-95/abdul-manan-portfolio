@@ -5,6 +5,8 @@ import Link from 'next/link';
 import connectDB from '@/lib/db';
 import Blog from '@/models/Blog';
 
+export const dynamic = 'force-dynamic';
+
 async function getBlogs() {
   await connectDB();
   const blogs = await Blog.find({ published: true }).sort({ publishedAt: -1 }).lean();

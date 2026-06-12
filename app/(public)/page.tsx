@@ -7,6 +7,8 @@ import Project from '@/models/Project';
 import Blog from '@/models/Blog';
 import Certificate from '@/models/Certificate';
 
+export const dynamic = 'force-dynamic';
+
 async function getFeaturedData() {
   await connectDB();
   
@@ -58,7 +60,7 @@ export default async function HomePage() {
       <section className="py-16">
         <h2 className="text-3xl font-bold mb-8 text-center">Featured Projects</h2>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          featuredProjects.map((project: any) => (
+          {featuredProjects?.map((project: any) => ( 
             <Card key={project._id} className="hover:shadow-lg transition-shadow">
               <CardHeader>
                 <CardTitle>{project.title}</CardTitle>
@@ -110,7 +112,7 @@ export default async function HomePage() {
       <section className="py-16">
         <h2 className="text-3xl font-bold mb-8 text-center">Latest Blog Posts</h2>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {latestBlogs.map((blog) => (
+          {latestBlogs?.map((blog: any) => (
             <Card key={blog._id} className="hover:shadow-lg transition-shadow">
               <CardHeader>
                 <CardTitle>{blog.title}</CardTitle>
@@ -142,7 +144,7 @@ export default async function HomePage() {
       <section className="py-16">
         <h2 className="text-3xl font-bold mb-8 text-center">Certifications</h2>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {certificates.map((cert) => (
+          {certificates.map((cert: any) => (
             <Card key={cert._id} className="hover:shadow-lg transition-shadow">
               <CardHeader>
                 <div className="flex items-start gap-3">

@@ -8,6 +8,8 @@ import Certificate from '@/models/Certificate';
 import Blog from '@/models/Blog';
 import Gallery from '@/models/Gallery';
 
+export const dynamic = 'force-dynamic';
+
 async function getDashboardStats() {
   await connectDB();
   

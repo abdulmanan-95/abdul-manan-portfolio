@@ -4,6 +4,8 @@ import { Github, ExternalLink, Filter } from 'lucide-react';
 import connectDB from '@/lib/db';
 import Project from '@/models/Project';
 
+export const dynamic = 'force-dynamic';
+
 async function getProjects() {
   await connectDB();
   const projects = await Project.find().sort({ featured: -1, createdAt: -1 }).lean();
